@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PenguinMod — Mod Creator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0d0e12;
+  --surface: #13151c;
+  --surface2: #1a1d27;
+  --surface3: #21253a;
+  --border: #2a2e42;
+  --border2: #363b55;
+  --text: #e8eaf6;
+  --text2: #8b90b8;
+  --text3: #555a7a;
+  --penguin: #5b9bd5;
+  --penguin2: #3a7bc8;
+  --accent: #f0c040;
+  --green: #4ade80;
+  --red: #f87171;
+  --orange: #fb923c;
+  --purple: #a78bfa;
+  --display: 'Syne', sans-serif;
+  --body: 'DM Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --r: 8px;
+}
+
+body {
+  font-family: var(--body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.5px;
+}
+
+.logo-emoji { font-size: 22px; }
+
+.logo-sub {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text3);
+  font-family: var(--body);
+  margin-left: 2px;
+}
+
+.header-right { display: flex; align-items: center; gap: 10px; }
+
+/* ── LAYOUT ── */
+.app {
+  display: grid;
+  grid-template-columns: 240px 1fr 300px;
+  height: calc(100vh - 58px);
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 10px;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--r);
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text2);
+  transition: all 0.15s;
+  user-select: none;
+  border: none;
+  background: none;
+  text-align: left;
+  width: 100%;
+}
+
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: rgba(91,155,213,0.15); color: var(--penguin); }
+.nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+.sidebar-status {
+  padding: 14px 16px;
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-ok { background: var(--green); box-shadow: 0 0 6px rgba(74,222,128,0.4); }
+.dot-warn { background: var(--accent); box-shadow: 0 0 6px rgba(240,192,64,0.4); }
+.dot-err { background: var(--red); }
+.dot-idle { background: var(--text3); }
+
+/* ── MAIN ── */
+.main {
+  background: var(--bg);
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.card-title {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  background: var(--penguin);
+  border-radius: 2px;
+  display: block;
+}
+
+/* ── FORM ── */
+.form-row {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.form-row.cols2 { grid-template-columns: 1fr 1fr; }
+.form-row.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-row.full { grid-template-columns: 1fr; }
+
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+
+label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text2);
+  letter-spacing: 0.3px;
+}
+
+input[type="text"], select, textarea, input[type="color"] {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+input[type="text"]:focus, select:focus, textarea:focus {
+  border-color: var(--penguin);
+}
+
+input[type="color"] {
+  padding: 4px 8px;
+  height: 36px;
+  cursor: pointer;
+  width: 100%;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 80px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+select { cursor: pointer; }
+
+input::placeholder, textarea::placeholder { color: var(--text3); }
+
+.hint {
+  font-size: 11px;
+  color: var(--text3);
+  line-height: 1.4;
+}
+
+/* ── BLOCKS ── */
+.block-list { display: flex; flex-direction: column; gap: 6px; }
+
+.block-row {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.block-row:hover { border-color: var(--border2); }
+.block-row.selected { border-color: var(--penguin); background: rgba(91,155,213,0.08); }
+
+.block-color-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.block-row-name { flex: 1; font-size: 13px; font-family: var(--mono); }
+.block-row-type {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--surface3);
+  color: var(--text3);
+  font-family: var(--mono);
+  border: 1px solid var(--border);
+}
+
+/* ── BLOCK EDITOR ── */
+.block-editor {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 12px;
+}
+
+.block-editor-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── PREVIEW ── */
+.block-preview-area {
+  background: linear-gradient(135deg, #1a2535, #151d2e);
+  border: 1px dashed var(--border2);
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  margin: 10px 0;
+}
+
+.scratch-block {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 4px;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.3), 0 1px 4px rgba(0,0,0,0.2);
+  font-family: var(--body);
+  position: relative;
+  user-select: none;
+}
+
+.scratch-block::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 12px;
+  width: 16px;
+  height: 9px;
+  background: inherit;
+  filter: brightness(0.8);
+  clip-path: polygon(20% 100%, 80% 100%, 100% 0%, 0% 0%);
+}
+
+.scratch-block::after {
+  content: '';
+  position: absolute;
+  bottom: -9px;
+  left: 12px;
+  width: 16px;
+  height: 9px;
+  background: inherit;
+  clip-path: polygon(0 100%, 100% 100%, 80% 0%, 20% 0%);
+}
+
+.block-arg-slot {
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 3px;
+  padding: 1px 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+/* ── ARGS ── */
+.arg-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 5px;
+}
+
+.arg-row input, .arg-row select { background: var(--surface2); }
+
+/* ── EXTENSIONS ── */
+.ext-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ext-card {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: var(--surface2);
+  position: relative;
+  overflow: hidden;
+}
+
+.ext-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--penguin);
+  transform: scaleX(0);
+  transition: transform 0.2s;
+}
+
+.ext-card:hover::before { transform: scaleX(1); }
+.ext-card.selected { border-color: var(--penguin); background: rgba(91,155,213,0.1); }
+.ext-card.selected::before { transform: scaleX(1); }
+
+.ext-card-name { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+.ext-card-desc { font-size: 11px; color: var(--text3); line-height: 1.4; }
+
+.ext-check {
+  position: absolute;
+  top: 8px; right: 10px;
+  color: var(--penguin);
+  font-size: 13px;
+  display: none;
+}
+
+.ext-card.selected .ext-check { display: block; }
+
+/* ── URL ROW ── */
+.url-row { display: flex; gap: 8px; }
+.url-row input { flex: 1; }
+
+/* ── CUSTOM EXT LIST ── */
+.custom-ext-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-family: var(--mono);
+}
+
+.custom-ext-item span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text2); }
+
+/* ── BRANDING ── */
+.color-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.color-item { display: flex; flex-direction: column; gap: 5px; }
+
+/* ── PROGRESS ── */
+.progress-bar-wrap {
+  background: var(--surface2);
+  border-radius: 4px;
+  height: 6px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--penguin2), var(--penguin));
+  border-radius: 4px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+
+.build-log {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text2);
+  max-height: 200px;
+  overflow-y: auto;
+  line-height: 1.7;
+}
+
+.log-line { display: block; }
+.log-ok { color: var(--green); }
+.log-err { color: var(--red); }
+
+/* ── RIGHT PANEL ── */
+.panel {
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--display);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel-body { flex: 1; overflow-y: auto; padding: 14px; }
+
+/* ── SUMMARY ── */
+.summary-section { margin-bottom: 16px; }
+
+.summary-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text3);
+  margin-bottom: 8px;
+}
+
+.summary-value {
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface2);
+  padding: 6px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+}
+
+.summary-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.chip {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  font-family: var(--mono);
+}
+
+.chip.block-chip { border-left: 3px solid; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s;
+  font-family: var(--body);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--penguin);
+  color: white;
+  border-color: var(--penguin);
+}
+.btn-primary:hover { background: var(--penguin2); border-color: var(--penguin2); }
+
+.btn-accent {
+  background: var(--accent);
+  color: #1a1200;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.btn-accent:hover { background: #e6b530; }
+
+.btn-outline {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border2);
+}
+.btn-outline:hover { background: var(--surface2); border-color: var(--text3); }
+
+.btn-ghost {
+  background: none;
+  color: var(--text2);
+  border-color: transparent;
+  padding: 6px 10px;
+}
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+.btn-danger { background: none; color: var(--red); border-color: transparent; padding: 6px 10px; font-size: 12px; }
+.btn-danger:hover { background: rgba(248,113,113,0.1); }
+
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+.btn-xs { padding: 3px 8px; font-size: 11px; }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
+
+.btn-build {
+  width: 100%;
+  padding: 13px;
+  font-size: 15px;
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  background: linear-gradient(135deg, var(--penguin2), var(--penguin));
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-build:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(91,155,213,0.35); }
+.btn-build:active { transform: translateY(0); }
+.btn-build:disabled { opacity: 0.4; transform: none; cursor: not-allowed; }
+
+/* ── SETUP BANNER ── */
+.setup-banner {
+  background: linear-gradient(135deg, rgba(91,155,213,0.12), rgba(58,123,200,0.08));
+  border: 1px solid rgba(91,155,213,0.3);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.setup-icon { font-size: 28px; flex-shrink: 0; }
+
+.setup-title { font-family: var(--display); font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+.setup-desc { font-size: 13px; color: var(--text2); margin-bottom: 12px; line-height: 1.5; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.25s;
+  pointer-events: none;
+  max-width: 320px;
+}
+
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+/* ── EMPTY ── */
+.empty-state { text-align: center; padding: 32px 20px; color: var(--text3); }
+.empty-state .e-icon { font-size: 30px; margin-bottom: 8px; }
+.empty-state p { font-size: 13px; }
+
+/* ── PREDEFINED ── */
+.predef-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.predef-card {
+  padding: 8px 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.predef-card:hover { border-color: var(--border2); background: var(--surface3); }
+.predef-name { font-size: 12px; font-family: var(--mono); margin-bottom: 2px; }
+.predef-type { font-size: 10px; color: var(--text3); }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+/* ── DOWNLOAD CARD ── */
+.download-card {
+  background: linear-gradient(135deg, rgba(74,222,128,0.1), rgba(74,222,128,0.05));
+  border: 1px solid rgba(74,222,128,0.3);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  display: none;
+}
+
+.download-card.visible { display: block; }
+
+.download-card h3 { font-family: var(--display); font-size: 16px; margin-bottom: 6px; color: var(--green); }
+.download-card p { font-size: 13px; color: var(--text2); margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <span class="logo-emoji">🐧</span>
+    <div>
+      PenguinMod <span style="color:var(--penguin);font-weight:800">Mod Creator</span>
+      <div class="logo-sub">Build your own Scratch mod, based on PenguinMod</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="btn btn-outline btn-sm" onclick="cloneBase()" id="cloneBtn">⬇ Setup Base</button>
+    <button class="btn btn-accent" onclick="buildMod()" id="buildBtn">🔨 Build Mod</button>
+  </div>
+</header>
+
+<!-- APP -->
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-nav">
+      <button class="nav-item active" onclick="goTab('info')" id="nav-info">
+        <span class="nav-icon">📋</span> Mod Info
+      </button>
+      <button class="nav-item" onclick="goTab('blocks')" id="nav-blocks">
+        <span class="nav-icon">🧱</span> Custom Blocks
+      </button>
+      <button class="nav-item" onclick="goTab('extensions')" id="nav-extensions">
+        <span class="nav-icon">🔌</span> Extensions
+      </button>
+      <button class="nav-item" onclick="goTab('branding')" id="nav-branding">
+        <span class="nav-icon">🎨</span> Branding
+      </button>
+      <button class="nav-item" onclick="goTab('build')" id="nav-build">
+        <span class="nav-icon">🔨</span> Build & Export
+      </button>
+    </div>
+
+    <div class="sidebar-status">
+      <div class="status-pill" id="statusPill">
+        <div class="status-dot dot-idle" id="statusDot"></div>
+        <span id="statusText">Not connected</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TAB: MOD INFO -->
+    <div class="tab-panel active" id="tab-info">
+      <div id="setupBanner" class="setup-banner">
+        <div class="setup-icon">🐧</div>
+        <div>
+          <div class="setup-title">First: Setup PenguinMod Base</div>
+          <div class="setup-desc">The tool needs to download PenguinMod's source code from GitHub once (≈500MB). This is the foundation of your mod.</div>
+          <button class="btn btn-primary btn-sm" onclick="cloneBase()">⬇ Download PenguinMod Base</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Mod Identity</div>
+        <div class="form-row cols2">
+          <div class="form-group">
+            <label>Mod Name *</label>
+            <input type="text" id="modName" placeholder="CoolMod" oninput="updateSummary()">
+          </div>
+          <div class="form-group">
+            <label>Mod ID *</label>
+            <input type="text" id="modId" placeholder="coolmod" oninput="updateSummary()">
+            <div class="hint">Lowercase, no spaces</div>
+          </div>
+        </div>
+        <div class="form-row cols2">
+          <div class="form-group">
+            <label>Version</label>
+            <input type="text" id="modVersion" value="1.0.0" oninput="updateSummary()">
+          </div>
+          <div class="form-group">
+            <label>Author</label>
+            <input type="text" id="modAuthor" placeholder="Your name" oninput="updateSummary()">
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="modDesc" placeholder="What makes your mod special?" style="min-height:65px;font-family:var(--body);font-size:13px" oninput="updateSummary()"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Base Repository</div>
+        <div class="form-group">
+          <label>PenguinMod fork URL (optional — leave default for official)</label>
+          <input type="text" id="baseRepo" value="https://github.com/PenguinMod/PenguinMod-Gui.git">
+          <div class="hint">You can point to any PenguinMod/TurboWarp fork on GitHub.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: BLOCKS -->
+    <div class="tab-panel" id="tab-blocks">
+      <div class="card">
+        <div class="card-title">Custom Blocks</div>
+
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <button class="btn btn-outline btn-sm" onclick="newBlock()">+ New Block</button>
+          <button class="btn btn-ghost btn-sm" onclick="dupBlock()" id="dupBlockBtn" disabled>⧉ Duplicate</button>
+          <button class="btn btn-danger btn-sm" onclick="delBlock()" id="delBlockBtn" disabled>✕ Remove</button>
+        </div>
+
+        <div id="blockList" class="block-list">
+          <div class="empty-state" id="emptyBlocks">
+            <div class="e-icon">📦</div>
+            <p>No custom blocks yet.</p>
+          </div>
+        </div>
+
+        <!-- INLINE EDITOR -->
+        <div id="blockEditorWrap" style="display:none">
+          <div class="divider"></div>
+          <div class="block-editor">
+            <div class="block-editor-title" id="blockEditorTitle">Editing block</div>
+
+            <div class="form-row cols2">
+              <div class="form-group">
+                <label>Block ID *</label>
+                <input type="text" id="beId" placeholder="myMod_doThing" oninput="previewBlock()">
+              </div>
+              <div class="form-group">
+                <label>Display Text *</label>
+                <input type="text" id="beName" placeholder="do thing [VALUE]" oninput="previewBlock()">
+              </div>
+            </div>
+            <div class="form-row cols3">
+              <div class="form-group">
+                <label>Type</label>
+                <select id="beType" onchange="previewBlock()">
+                  <option value="command">Command</option>
+                  <option value="reporter">Reporter</option>
+                  <option value="boolean">Boolean</option>
+                  <option value="hat">Hat (event)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Color</label>
+                <input type="color" id="beColor" value="#5b9bd5" onchange="previewBlock()">
+              </div>
+              <div class="form-group">
+                <label>Presets</label>
+                <div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap">
+                  <div style="width:20px;height:20px;border-radius:50%;background:#4a90d9;cursor:pointer" onclick="setBeColor('#4a90d9')" title="Motion"></div>
+                  <div style="width:20px;height:20px;border-radius:50%;background:#9966ff;cursor:pointer" onclick="setBeColor('#9966ff')" title="Looks"></div>
+                  <div style="width:20px;height:20px;border-radius:50%;background:#ffab19;cursor:pointer" onclick="setBeColor('#ffab19')" title="Events"></div>
+                  <div style="width:20px;height:20px;border-radius:50%;background:#59c059;cursor:pointer" onclick="setBeColor('#59c059')" title="Operators"></div>
+                  <div style="width:20px;height:20px;border-radius:50%;background:#ff6680;cursor:pointer" onclick="setBeColor('#ff6680')" title="Custom"></div>
+                  <div style="width:20px;height:20px;border-radius:50%;background:#a78bfa;cursor:pointer" onclick="setBeColor('#a78bfa')" title="Custom"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="block-preview-area">
+              <div class="scratch-block" id="bePreview" style="background:#5b9bd5">
+                <span id="bePreviewText">my block</span>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <label>Arguments</label>
+              <button class="btn btn-ghost btn-xs" onclick="addArg()">+ Add</button>
+            </div>
+            <div id="beArgList"></div>
+
+            <div class="divider"></div>
+
+            <div class="form-group">
+              <label>JavaScript Code</label>
+              <textarea id="beCode" placeholder="// args.YOUR_ARG_NAME — your block arguments
+// util.target — current sprite
+// util.runtime — Scratch runtime
+
+// Example:
+util.target.setXY(args.X, args.Y);" style="min-height:140px"></textarea>
+            </div>
+
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+              <button class="btn btn-ghost btn-sm" onclick="cancelBlockEdit()">Cancel</button>
+              <button class="btn btn-primary btn-sm" onclick="saveBlock()">Save Block</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Predefined Block Templates</div>
+        <div class="predef-grid" id="predefGrid"></div>
+      </div>
+    </div>
+
+    <!-- TAB: EXTENSIONS -->
+    <div class="tab-panel" id="tab-extensions">
+      <div class="card">
+        <div class="card-title">Built-in Scratch Extensions</div>
+        <div class="ext-grid" id="extGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Custom Extension URLs</div>
+        <div class="form-group" style="margin-bottom:10px">
+          <label>Add extension by URL</label>
+          <div class="url-row">
+            <input type="text" id="customExtInput" placeholder="https://example.com/extension.js">
+            <button class="btn btn-outline btn-sm" onclick="addCustomExt()">Add</button>
+          </div>
+        </div>
+        <div id="customExtList"></div>
+      </div>
+    </div>
+
+    <!-- TAB: BRANDING -->
+    <div class="tab-panel" id="tab-branding">
+      <div class="card">
+        <div class="card-title">Site Branding</div>
+        <div class="form-row cols2">
+          <div class="form-group">
+            <label>Site Title (browser tab)</label>
+            <input type="text" id="brandTitle" placeholder="My Mod — A Scratch mod" oninput="updateSummary()">
+          </div>
+          <div class="form-group">
+            <label>Footer Text</label>
+            <input type="text" id="brandFooter" placeholder="Made with ❤️ by me" oninput="updateSummary()">
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="form-group">
+            <label>Welcome Message (homepage banner)</label>
+            <input type="text" id="brandWelcome" placeholder="Welcome to My Mod!">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Color Theme</div>
+        <div class="color-grid">
+          <div class="color-item">
+            <label>Primary</label>
+            <input type="color" id="colorPrimary" value="#5b9bd5" oninput="updateSummary()">
+          </div>
+          <div class="color-item">
+            <label>Secondary</label>
+            <input type="color" id="colorSecondary" value="#3a7bc8" oninput="updateSummary()">
+          </div>
+          <div class="color-item">
+            <label>Accent</label>
+            <input type="color" id="colorAccent" value="#f0c040" oninput="updateSummary()">
+          </div>
+          <div class="color-item">
+            <label>Background</label>
+            <input type="color" id="colorBg" value="#1e1f26" oninput="updateSummary()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: BUILD -->
+    <div class="tab-panel" id="tab-build">
+      <div class="card">
+        <div class="card-title">Build Your Mod</div>
+
+        <div id="buildLog" class="build-log" style="display:none"></div>
+        <div class="progress-bar-wrap" id="progressWrap" style="display:none">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div id="downloadCard" class="download-card">
+          <h3>✅ Build Complete!</h3>
+          <p>Your mod is ready. Download the ZIP, then run <code style="background:var(--surface2);padding:2px 5px;border-radius:3px">npm install && npm start</code> to preview locally.</p>
+          <a class="btn btn-accent" id="downloadLink" href="#" download>⬇ Download Mod ZIP</a>
+        </div>
+
+        <div style="margin-top:16px">
+          <button class="btn-build" onclick="buildMod()" id="buildBtnMain">
+            🔨 Build & Generate ZIP
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Deploy Guide</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.7">
+          <p style="margin-bottom:8px">After downloading, run these commands:</p>
+          <pre style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:12px;font-size:12px;overflow-x:auto;color:var(--text)">cd my-penguinmod
+npm install
+npm start        # dev preview
+npm run build    # production build</pre>
+          <p style="margin-top:10px">Then deploy the <code style="background:var(--surface2);padding:1px 5px;border-radius:3px">build/</code> folder to:</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <span class="chip">Vercel</span>
+            <span class="chip">Netlify</span>
+            <span class="chip">GitHub Pages</span>
+            <span class="chip">Railway</span>
+            <span class="chip">Any static host</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT PANEL: SUMMARY -->
+  <div class="panel">
+    <div class="panel-header">
+      Mod Summary
+    </div>
+    <div class="panel-body">
+      <div class="summary-section">
+        <div class="summary-title">Mod Name</div>
+        <div class="summary-value" id="sumName">—</div>
+      </div>
+      <div class="summary-section">
+        <div class="summary-title">ID / Version</div>
+        <div class="summary-value" id="sumId">—</div>
+      </div>
+      <div class="summary-section">
+        <div class="summary-title">Author</div>
+        <div class="summary-value" id="sumAuthor">—</div>
+      </div>
+      <div class="divider"></div>
+      <div class="summary-section">
+        <div class="summary-title">Custom Blocks (<span id="sumBlockCount">0</span>)</div>
+        <div class="summary-chips" id="sumBlocks">
+          <span style="font-size:12px;color:var(--text3)">None</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="summary-section">
+        <div class="summary-title">Extensions (<span id="sumExtCount">0</span>)</div>
+        <div class="summary-chips" id="sumExts">
+          <span style="font-size:12px;color:var(--text3)">None</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="summary-section">
+        <div class="summary-title">Branding</div>
+        <div id="sumBranding" style="font-size:12px;color:var(--text2)">Default</div>
+      </div>
+      <div class="divider" style="margin-top:auto"></div>
+      <button class="btn-build" onclick="buildMod()" style="font-size:13px;padding:10px">
+        🔨 Build Mod
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════
+// STATE
+// ════════════════════════════════════
+const API = ''; // same-origin; if testing separately use 'http://localhost:3000'
+
+let state = {
+  blocks: [],
+  extensions: [],
+  customExtUrls: [],
+  selectedBlock: null,
+  editingNew: false,
+  baseReady: false
+};
+
+// ════════════════════════════════════
+// PREDEFINED BLOCKS
+// ════════════════════════════════════
+const PREDEF = [
+  { id: 'custom_moveSteps', name: 'move [STEPS] steps', type: 'command', color: '#4a90d9', args: [{ name: 'STEPS', type: 'number', default: '10' }], code: `const r = (90 - util.target.direction) * Math.PI / 180;\nutil.target.setXY(\n  util.target.x + args.STEPS * Math.cos(r),\n  util.target.y + args.STEPS * Math.sin(r)\n);` },
+  { id: 'custom_gotoXY', name: 'go to x:[X] y:[Y]', type: 'command', color: '#4a90d9', args: [{ name: 'X', type: 'number', default: '0' }, { name: 'Y', type: 'number', default: '0' }], code: `util.target.setXY(args.X, args.Y);` },
+  { id: 'custom_say', name: 'say [MSG]', type: 'command', color: '#9966ff', args: [{ name: 'MSG', type: 'string', default: 'Hello!' }], code: `util.runtime.visualReport(util.thread?.id, String(args.MSG));` },
+  { id: 'custom_getX', name: 'x position', type: 'reporter', color: '#4a90d9', args: [], code: `return util.target.x;` },
+  { id: 'custom_wait', name: 'wait [SECS] secs', type: 'command', color: '#ffab19', args: [{ name: 'SECS', type: 'number', default: '1' }], code: `return new Promise(r => setTimeout(r, args.SECS * 1000));` },
+  { id: 'custom_randPos', name: 'jump to random position', type: 'command', color: '#ff6680', args: [], code: `util.target.setXY(\n  Math.random() * 480 - 240,\n  Math.random() * 360 - 180\n);` },
+];
+
+const EXTENSIONS = [
+  { id: 'pen', name: '🖊 Pen', desc: 'Draw on stage' },
+  { id: 'music', name: '🎵 Music', desc: 'Play instruments' },
+  { id: 'text2speech', name: '🔊 Text to Speech', desc: 'Make projects speak' },
+  { id: 'translate', name: '🌐 Translate', desc: 'Translate text' },
+  { id: 'videoSensing', name: '📷 Video Sensing', desc: 'Camera motion' },
+  { id: 'microbit', name: '📟 micro:bit', desc: 'BBC micro:bit' },
+  { id: 'boost', name: '🤖 LEGO BOOST', desc: 'LEGO motors' },
+  { id: 'ev3', name: '🧱 LEGO EV3', desc: 'MINDSTORMS EV3' },
+  { id: 'gdxfor', name: '🏃 Go Direct', desc: 'Force & acceleration' },
+  { id: 'makeymakey', name: '⌨️ Makey Makey', desc: 'Physical keyboard' },
+];
+
+// ════════════════════════════════════
+// INIT
+// ════════════════════════════════════
+async function init() {
+  renderPredefGrid();
+  renderExtGrid();
+  checkStatus();
+}
+
+async function checkStatus() {
+  try {
+    const r = await fetch(API + '/api/status');
+    const data = await r.json();
+    state.baseReady = data.baseReady;
+    setStatus(data.baseReady ? 'ok' : 'warn', data.baseReady ? 'Base ready ✓' : 'Base not cloned');
+    if (data.baseReady) document.getElementById('setupBanner').style.display = 'none';
+  } catch {
+    setStatus('err', 'Server offline');
+  }
+}
+
+// ════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════
+function goTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+}
+
+// ════════════════════════════════════
+// CLONE BASE
+// ════════════════════════════════════
+async function cloneBase() {
+  goTab('build');
+  const log = document.getElementById('buildLog');
+  const pw = document.getElementById('progressWrap');
+  log.style.display = '';
+  pw.style.display = '';
+  log.innerHTML = '';
+
+  setStatus('warn', 'Cloning PenguinMod...');
+
+  const res = await fetch(API + '/api/clone-base', { method: 'POST' });
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const text = decoder.decode(value);
+    text.split('\n').forEach(line => {
+      if (!line.startsWith('data:')) return;
+      try {
+        const d = JSON.parse(line.slice(5));
+        if (d.msg) appendLog(d.msg);
+        if (d.done) { state.baseReady = true; setStatus('ok', 'Base ready ✓'); document.getElementById('setupBanner').style.display = 'none'; }
+        if (d.error) { appendLog('ERROR: ' + d.error, true); setStatus('err', 'Clone failed'); }
+      } catch {}
+    });
+  }
+}
+
+// ════════════════════════════════════
+// BUILD MOD
+// ════════════════════════════════════
+async function buildMod() {
+  if (!state.baseReady) {
+    toast('First clone the PenguinMod base! Click "Setup Base"');
+    return;
+  }
+
+  goTab('build');
+  const log = document.getElementById('buildLog');
+  const pw = document.getElementById('progressWrap');
+  const pb = document.getElementById('progressBar');
+  const dc = document.getElementById('downloadCard');
+  const btn = document.getElementById('buildBtnMain');
+
+  log.style.display = '';
+  pw.style.display = '';
+  dc.classList.remove('visible');
+  log.innerHTML = '';
+  pb.style.width = '0%';
+  btn.disabled = true;
+
+  const config = collectConfig();
+  setStatus('warn', 'Building...');
+
+  const res = await fetch(API + '/api/build-mod', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ modConfig: config })
+  });
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const text = decoder.decode(value);
+    text.split('\n').forEach(line => {
+      if (!line.startsWith('data:')) return;
+      try {
+        const d = JSON.parse(line.slice(5));
+        if (d.msg) appendLog(d.msg);
+        if (d.progress !== undefined) pb.style.width = d.progress + '%';
+        if (d.done) {
+          dc.classList.add('visible');
+          document.getElementById('downloadLink').href = API + '/api/download/' + d.buildId;
+          setStatus('ok', 'Build done ✓');
+          toast('Build complete! ✅');
+        }
+        if (d.error) { appendLog('ERROR: ' + d.error, true); setStatus('err', 'Build failed'); }
+      } catch {}
+    });
+  }
+
+  btn.disabled = false;
+}
+
+function collectConfig() {
+  return {
+    modName: v('modName') || 'My Mod',
+    modId: v('modId') || 'mymod',
+    version: v('modVersion') || '1.0.0',
+    author: v('modAuthor') || '',
+    description: v('modDesc') || '',
+    blocks: state.blocks,
+    extensions: state.extensions,
+    customExtUrls: state.customExtUrls,
+    branding: {
+      siteName: v('brandTitle') || '',
+      footer: v('brandFooter') || '',
+      welcome: v('brandWelcome') || '',
+      colors: {
+        primary: v('colorPrimary') || '#5b9bd5',
+        secondary: v('colorSecondary') || '#3a7bc8',
+        accent: v('colorAccent') || '#f0c040',
+        bg: v('colorBg') || '#1e1f26'
+      }
+    }
+  };
+}
+
+// ════════════════════════════════════
+// BLOCKS
+// ════════════════════════════════════
+function renderBlockList() {
+  const list = document.getElementById('blockList');
+  const empty = document.getElementById('emptyBlocks');
+  empty.style.display = state.blocks.length ? 'none' : '';
+
+  const rows = state.blocks.map(b => `
+    <div class="block-row ${state.selectedBlock === b.id ? 'selected' : ''}" onclick="selectBlock('${b.id}')">
+      <div class="block-color-dot" style="background:${b.color}"></div>
+      <div class="block-row-name">${b.name.replace(/\[[^\]]+\]/g, '...')}</div>
+      <div class="block-row-type">${b.type}</div>
+    </div>
+  `).join('');
+
+  // Preserve editor below
+  list.innerHTML = rows;
+
+  document.getElementById('dupBlockBtn').disabled = !state.selectedBlock;
+  document.getElementById('delBlockBtn').disabled = !state.selectedBlock;
+}
+
+function renderPredefGrid() {
+  document.getElementById('predefGrid').innerHTML = PREDEF.map(p => `
+    <div class="predef-card" onclick="insertPredef('${p.id}')">
+      <div class="predef-name" style="color:${p.color}">${p.name.replace(/\[[^\]]+\]/g, '...')}</div>
+      <div class="predef-type">${p.type}</div>
+    </div>
+  `).join('');
+}
+
+function insertPredef(id) {
+  const tmpl = PREDEF.find(p => p.id === id);
+  if (!tmpl) return;
+  let newId = tmpl.id;
+  let i = 2;
+  while (state.blocks.find(b => b.id === newId)) newId = tmpl.id + '_' + i++;
+  state.blocks.push({ ...tmpl, id: newId, args: JSON.parse(JSON.stringify(tmpl.args)) });
+  state.selectedBlock = newId;
+  renderBlockList();
+  openBlockEditor(state.blocks.find(b => b.id === newId));
+  updateSummary();
+  toast('Predefined block added!');
+}
+
+function newBlock() {
+  state.editingNew = true;
+  state.selectedBlock = null;
+  renderBlockList();
+  openBlockEditor({ id: '', name: '', type: 'command', color: '#5b9bd5', args: [], code: '' });
+}
+
+function selectBlock(id) {
+  state.selectedBlock = id;
+  state.editingNew = false;
+  renderBlockList();
+  openBlockEditor(state.blocks.find(b => b.id === id));
+}
+
+function openBlockEditor(block) {
+  document.getElementById('blockEditorWrap').style.display = '';
+  document.getElementById('blockEditorTitle').textContent = state.editingNew ? 'New Block' : 'Editing: ' + block.id;
+  document.getElementById('beId').value = block.id;
+  document.getElementById('beName').value = block.name;
+  document.getElementById('beType').value = block.type;
+  document.getElementById('beColor').value = block.color;
+  document.getElementById('beCode').value = block.code;
+  renderArgList(block.args || []);
+  previewBlock();
+}
+
+function cancelBlockEdit() {
+  document.getElementById('blockEditorWrap').style.display = 'none';
+  state.editingNew = false;
+  state.selectedBlock = null;
+  renderBlockList();
+}
+
+function saveBlock() {
+  const id = document.getElementById('beId').value.trim();
+  const name = document.getElementById('beName').value.trim();
+  if (!id || !name) { toast('ID and name are required!'); return; }
+  if (!/^[a-zA-Z][a-zA-Z0-9_]*$/.test(id)) { toast('ID: letters/numbers/underscores only'); return; }
+  if (state.editingNew && state.blocks.find(b => b.id === id)) { toast('ID already exists!'); return; }
+
+  const block = {
+    id, name,
+    type: document.getElementById('beType').value,
+    color: document.getElementById('beColor').value,
+    args: collectArgs(),
+    code: document.getElementById('beCode').value
+  };
+
+  if (state.editingNew) {
+    state.blocks.push(block);
+    state.editingNew = false;
+  } else {
+    const idx = state.blocks.findIndex(b => b.id === state.selectedBlock);
+    if (idx >= 0) state.blocks[idx] = block;
+  }
+
+  state.selectedBlock = id;
+  renderBlockList();
+  updateSummary();
+  toast('Block saved ✓');
+}
+
+function delBlock() {
+  if (!state.selectedBlock) return;
+  state.blocks = state.blocks.filter(b => b.id !== state.selectedBlock);
+  state.selectedBlock = null;
+  document.getElementById('blockEditorWrap').style.display = 'none';
+  renderBlockList();
+  updateSummary();
+}
+
+function dupBlock() {
+  if (!state.selectedBlock) return;
+  const src = state.blocks.find(b => b.id === state.selectedBlock);
+  const copy = JSON.parse(JSON.stringify(src));
+  copy.id = src.id + '_copy';
+  state.blocks.push(copy);
+  state.selectedBlock = copy.id;
+  renderBlockList();
+  openBlockEditor(copy);
+  updateSummary();
+}
+
+// ARGS
+function renderArgList(args) {
+  document.getElementById('beArgList').innerHTML = args.map((a, i) => `
+    <div class="arg-row" id="arg_${i}">
+      <input type="text" value="${a.name}" placeholder="NAME" style="width:100px;text-transform:uppercase" oninput="previewBlock()">
+      <select style="width:95px">
+        <option value="string" ${a.type==='string'?'selected':''}>String</option>
+        <option value="number" ${a.type==='number'?'selected':''}>Number</option>
+        <option value="boolean" ${a.type==='boolean'?'selected':''}>Boolean</option>
+        <option value="color" ${a.type==='color'?'selected':''}>Color</option>
+        <option value="angle" ${a.type==='angle'?'selected':''}>Angle</option>
+      </select>
+      <input type="text" value="${a.default||''}" placeholder="default" style="width:80px">
+      <button class="btn btn-danger btn-xs" onclick="removeArg(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function addArg() { const args = collectArgs(); args.push({ name: 'ARG' + (args.length+1), type: 'string', default: '' }); renderArgList(args); previewBlock(); }
+function removeArg(i) { const args = collectArgs(); args.splice(i, 1); renderArgList(args); previewBlock(); }
+
+function collectArgs() {
+  return Array.from(document.querySelectorAll('#beArgList .arg-row')).map(row => {
+    const inputs = row.querySelectorAll('input, select');
+    return { name: inputs[0].value.toUpperCase() || 'ARG', type: inputs[1].value, default: inputs[2].value };
+  });
+}
+
+function previewBlock() {
+  const name = document.getElementById('beName').value || 'my block';
+  const color = document.getElementById('beColor').value;
+  const html = name.replace(/\[([^\]]+)\]/g, (_, a) => `<span class="block-arg-slot">${a}</span>`);
+  document.getElementById('bePreview').style.background = color;
+  document.getElementById('bePreviewText').innerHTML = html;
+}
+
+function setBeColor(c) { document.getElementById('beColor').value = c; previewBlock(); }
+
+// ════════════════════════════════════
+// EXTENSIONS
+// ════════════════════════════════════
+function renderExtGrid() {
+  document.getElementById('extGrid').innerHTML = EXTENSIONS.map(e => `
+    <div class="ext-card ${state.extensions.includes(e.id) ? 'selected' : ''}" onclick="toggleExt('${e.id}')" id="extCard_${e.id}">
+      <span class="ext-check">✓</span>
+      <div class="ext-card-name">${e.name}</div>
+      <div class="ext-card-desc">${e.desc}</div>
+    </div>
+  `).join('');
+}
+
+function toggleExt(id) {
+  const i = state.extensions.indexOf(id);
+  if (i >= 0) state.extensions.splice(i, 1); else state.extensions.push(id);
+  renderExtGrid();
+  updateSummary();
+}
+
+function addCustomExt() {
+  const url = document.getElementById('customExtInput').value.trim();
+  if (!url || !url.startsWith('http')) { toast('Enter a valid URL'); return; }
+  if (state.customExtUrls.includes(url)) { toast('Already added'); return; }
+  state.customExtUrls.push(url);
+  document.getElementById('customExtInput').value = '';
+  renderCustomExtList();
+}
+
+function renderCustomExtList() {
+  document.getElementById('customExtList').innerHTML = state.customExtUrls.map((url, i) => `
+    <div class="custom-ext-item">
+      <span>${url}</span>
+      <button class="btn btn-danger btn-xs" onclick="removeCustomExt(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function removeCustomExt(i) { state.customExtUrls.splice(i, 1); renderCustomExtList(); }
+
+// ════════════════════════════════════
+// SUMMARY
+// ════════════════════════════════════
+function updateSummary() {
+  document.getElementById('sumName').textContent = v('modName') || '—';
+  document.getElementById('sumId').textContent = `${v('modId') || '—'} v${v('modVersion') || '—'}`;
+  document.getElementById('sumAuthor').textContent = v('modAuthor') || '—';
+
+  const blocks = state.blocks;
+  document.getElementById('sumBlockCount').textContent = blocks.length;
+  document.getElementById('sumBlocks').innerHTML = blocks.length
+    ? blocks.map(b => `<span class="chip block-chip" style="border-left-color:${b.color}">${b.id}</span>`).join('')
+    : '<span style="font-size:12px;color:var(--text3)">None</span>';
+
+  const exts = state.extensions;
+  document.getElementById('sumExtCount').textContent = exts.length;
+  document.getElementById('sumExts').innerHTML = exts.length
+    ? exts.map(e => `<span class="chip">${e}</span>`).join('')
+    : '<span style="font-size:12px;color:var(--text3)">None</span>';
+
+  const t = v('brandTitle');
+  document.getElementById('sumBranding').textContent = t ? t : 'Default';
+}
+
+// ════════════════════════════════════
+// UTILS
+// ════════════════════════════════════
+function v(id) { return document.getElementById(id)?.value || ''; }
+
+function appendLog(msg, isErr = false) {
+  const log = document.getElementById('buildLog');
+  const span = document.createElement('span');
+  span.className = 'log-line' + (isErr ? ' log-err' : msg.startsWith('✅') ? ' log-ok' : '');
+  span.textContent = msg;
+  log.appendChild(span);
+  log.scrollTop = log.scrollHeight;
+}
+
+function setStatus(type, msg) {
+  const dot = document.getElementById('statusDot');
+  dot.className = 'status-dot dot-' + type;
+  document.getElementById('statusText').textContent = msg;
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+    e.preventDefault();
+    if (document.getElementById('blockEditorWrap').style.display !== 'none') saveBlock();
+  }
+});
+
+init();
+</script>
+</body>
+</html>
